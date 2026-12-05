@@ -1,3 +1,4 @@
+// Nav bar at the very top of every page
 export type PageKey = 'home' | 'calendar' | 'festivals' | 'feedbacks' | 'contact';
 
 interface NavigationsProps {
