@@ -6,4 +6,5 @@ export interface Festival {
   category: string;
   summary: string;
   description: string;
+  history?: string;
 }

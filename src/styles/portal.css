@@ -1,111 +1,881 @@
+:root {
+  --bg-cream: #fdf3e7;
+  --bg-cream-deep: #f8e3ca;
+  --terracotta: #b44318;
+  --terracotta-soft: #d98b6c;
+  --text-brown: #4a2e20;
+  --text-title-red: #8e2418;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-cream);
+  color: var(--text-brown);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
 .app-shell {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-nav[aria-label='Primary Navigation'] {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid #d1d5db;
+  flex-direction: column;
+  background-color: var(--bg-cream);
 }
 
-nav[aria-label='Primary Navigation'] button {
-  padding: 0.5rem 1rem;
-  cursor: pointer;
+/* Push footer below initial screen fold so users scroll down to see it */
+.app-shell main {
+  min-height: calc(100vh + 60px);
 }
 
-.page-header {
-  margin-bottom: 1.5rem;
+/* Top Navbar - single orange line below */
+.top-navbar {
+  background-color: #fff8f0;
+  border-bottom: 2px solid var(--terracotta);
+  padding: 0.85rem 2rem;
 }
 
-.festival-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.festival-card,
-.contact-card,
-.feedback-form {
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  padding: 1rem;
-  background: #ffffff;
-}
-
-.feedback-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  max-width: 520px;
-}
-
-.feedback-form input,
-.feedback-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.error-text {
-  color: #b91c1c;
-  font-weight: 600;
-}
-
-.success-text {
-  color: #15803d;
-  font-weight: 600;
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+.nav-links {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 1.75rem;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
 }
 
-.modal-card {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 1.5rem;
-  max-width: 480px;
-  width: 100%;
+.nav-pill-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-brown);
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.45rem 1.25rem;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
-.festival-card {
+.nav-pill-btn.active {
+  background-color: var(--terracotta);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.nav-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.festival-card-description {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+.icon-plain-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-brown);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Home Hero Section */
+.hero-banner {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  min-height: 360px;
+  position: relative;
   overflow: hidden;
+}
+
+.hero-left {
+  padding: 2.5rem 2rem 2.5rem 3.5rem;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-title-red);
   margin: 0;
 }
 
-.festival-card button {
-  margin-top: auto;
-  align-self: flex-start;
+.hero-main-title {
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--text-title-red);
+  margin: 0.15rem 0 0.9rem;
 }
 
-.modal-card {
+.hero-subtitle {
+  color: var(--text-brown);
+  font-size: 0.98rem;
+  max-width: 340px;
+  line-height: 1.45;
+  margin: 0 0 1.6rem;
+}
+
+/* White Pill Search Bar */
+.pill-search-form {
+  display: flex;
+  align-items: center;
   background: #ffffff;
-  border-radius: 8px;
-  padding: 1.5rem;
-  max-width: 560px;
+  border-radius: 999px;
+  padding: 0.35rem 0.45rem 0.35rem 1rem;
+  box-shadow: 0 4px 12px rgba(74, 46, 32, 0.14);
+  max-width: 440px;
+  gap: 0.5rem;
+}
+
+.pill-search-icon {
+  color: var(--text-brown);
+  display: inline-flex;
+  align-items: center;
+}
+
+.pill-search-form input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 0.92rem;
+  color: var(--text-brown);
+  background: transparent;
+}
+
+.pill-clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-brown);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pill-search-submit {
+  background-color: var(--terracotta-soft);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 1.25rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-search-submit:hover {
+  background-color: var(--terracotta);
+}
+
+/* Hero Right Photo with Soft Left Fade */
+.hero-right {
+  height: 360px;
+  position: relative;
+}
+
+.hero-photo {
   width: 100%;
-  max-height: 80vh;
-  overflow-y: auto;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22%);
+  mask-image: linear-gradient(to right, transparent 0%, black 22%);
+}
+
+/* Home Search Results */
+.home-search-results {
+  padding: 1.5rem 3.5rem 0;
+}
+
+/* Featured Festival Showcase */
+.featured-showcase {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 2.25rem;
+  align-items: center;
+  padding: 2.5rem 3.5rem 3.5rem;
+}
+
+.featured-main-img {
+  width: 100%;
+  height: 310px;
+  object-fit: cover;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(74, 46, 32, 0.16);
+  display: block;
+}
+
+.featured-details {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.featured-title {
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: var(--terracotta);
+  margin: 0 0 0.35rem;
+  text-align: left;
+}
+
+.featured-location {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  color: var(--text-brown);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Orange Horizontal Divider Line */
+.featured-orange-line {
+  width: 100%;
+  border: none;
+  border-top: 1.5px solid var(--terracotta-soft);
+  margin: 1rem 0 1.1rem;
+}
+
+.featured-summary-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.35rem;
+}
+
+.featured-summary-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-brown);
+  text-align: justify;
+  flex: 1;
+}
+
+.learn-more-btn {
+  background-color: var(--terracotta);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.featured-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+
+.featured-thumbnails img {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+/* Footer */
+.portal-footer {
+  background-color: var(--terracotta);
+  color: #ffffff;
+  text-align: center;
+  font-size: 0.85rem;
+  padding: 0.95rem 1rem;
+}
+
+@media (max-width: 860px) {
+  .hero-banner,
+  .featured-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-left,
+  .featured-showcase,
+  .home-search-results {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .hero-photo {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .featured-summary-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Mini Search Bar in Top Navbar (Municipalities / Calendar page) */
+.nav-mini-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  box-shadow: 0 2px 8px rgba(74, 46, 32, 0.12);
+  color: var(--text-brown);
+}
+
+.nav-mini-search input {
+  border: none;
+  outline: none;
+  width: 140px;
+  font-size: 0.85rem;
+  color: var(--text-brown);
+  background: transparent;
+}
+
+/* Municipalities Page Header */
+.municipalities-page {
+  padding: 2.25rem 3.5rem 3rem;
+}
+
+.municipalities-header {
+  max-width: 520px;
+  text-align: left;
+  margin-bottom: 2rem;
+}
+
+.municipalities-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--text-title-red);
+  margin: 0 0 0.5rem;
+  text-align: left;
+}
+
+.municipalities-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-brown);
+  text-align: justify;
+}
+
+/* Carousel & 3-Column Card Grid */
+.calendar-carousel-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.calendar-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.35rem;
+  width: 100%;
+}
+
+.calendar-card {
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(74, 46, 32, 0.1);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease;
+}
+
+.calendar-card:hover {
+  transform: translateY(-3px);
+}
+
+.calendar-card-media {
+  position: relative;
+  height: 165px;
+  background: var(--bg-cream-deep);
+}
+
+.calendar-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.calendar-date-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-title-red);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  line-height: 1.15;
+}
+
+.calendar-card-body {
+  padding: 0.95rem 1.1rem 1.15rem;
+}
+
+.calendar-card-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--terracotta);
+}
+
+.calendar-card-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-brown);
+}
+
+.calendar-card-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-brown);
+  text-align: justify;
+}
+
+.carousel-arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-brown);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-arrow-btn.left {
+  left: -14px;
+}
+
+.carousel-arrow-btn.right {
+  right: -14px;
+}
+
+.municipalities-footer-cta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.slot-indicator {
+  font-size: 0.85rem;
+  color: var(--text-brown);
+}
+
+.view-all-festivals-btn {
+  background-color: var(--terracotta);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.65rem 1.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 860px) {
+  .municipalities-page {
+    padding: 1.5rem;
+  }
+
+  .calendar-cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Festivals Spotlight Page */
+.festivals-showcase-page {
+  padding: 2.25rem 3.5rem 3rem;
+}
+
+.festivals-page-header {
+  max-width: 640px;
+  text-align: left;
+  margin-bottom: 1.75rem;
+}
+
+.festivals-main-heading {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: var(--text-title-red);
+  margin: 0 0 0.35rem;
+  text-align: left;
+}
+
+.festivals-sub-heading {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--text-brown);
+  text-align: left;
+}
+
+.festivals-filter-bar {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-brown);
+}
+
+.festivals-clear-link {
+  background: transparent;
+  border: 1px solid var(--terracotta);
+  color: var(--terracotta);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.festival-spotlight-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.festival-spotlight-card {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 2rem 2.25rem;
+  box-shadow: 0 10px 26px rgba(74, 46, 32, 0.14);
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 2rem;
+  align-items: center;
+  text-align: left;
+}
+
+.festival-spotlight-card.empty {
+  display: block;
+  text-align: center;
+  padding: 2.5rem;
+}
+
+.spotlight-title {
+  margin: 0 0 0.25rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-title-red);
+}
+
+.spotlight-municipality {
+  margin: 0 0 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-brown);
+}
+
+.spotlight-meta-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: var(--terracotta);
+  background: var(--bg-cream);
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.spotlight-photo-box {
+  width: 100%;
+  height: 215px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-cream-deep);
+}
+
+.spotlight-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spotlight-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.spotlight-description,
+.spotlight-history-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #5a463c;
+  text-align: justify;
+}
+
+.spotlight-history-heading {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #3a2b24;
+  text-align: left;
+}
+
+.spotlight-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  color: var(--text-brown);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(74, 46, 32, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotlight-arrow.prev {
+  left: -18px;
+}
+
+.spotlight-arrow.next {
+  right: -18px;
+}
+
+.spotlight-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  justify-content: center;
+}
+
+.spotlight-pill {
+  background: #ffffff;
+  border: 1px solid var(--terracotta-soft);
+  color: var(--text-brown);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.spotlight-pill.active {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .festivals-showcase-page {
+    padding: 1.5rem;
+  }
+
+  .festival-spotlight-card {
+    grid-template-columns: 1fr;
+    padding: 1.4rem;
+  }
+
+  .spotlight-arrow.prev {
+    left: 6px;
+  }
+
+  .spotlight-arrow.next {
+    right: 6px;
+  }
+}
+
+/* Feedbacks & Auth Gate */
+.feedbacks-page-wrap {
+  width: 100%;
+  padding: 2.5rem 2rem 3.5rem;
+}
+
+.auth-card-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 2.5rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fdf9f4;
+  border-radius: 28px;
+  padding: 2.25rem 2.5rem;
+  box-shadow: 0 10px 26px rgba(74, 46, 32, 0.14);
+  text-align: center;
+}
+
+.auth-card-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--terracotta);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.auth-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-brown);
+  margin-bottom: 0.35rem;
+}
+
+.auth-input {
+  height: 40px;
+  border: 1px solid #e2d5c5;
+  border-radius: 10px;
+  padding: 0 0.85rem;
+  font-size: 0.9rem;
+  color: var(--text-brown);
+  background: #ffffff;
+  margin-bottom: 0.85rem;
+}
+
+.auth-forgot-link {
+  align-self: center;
+  background: none;
+  border: none;
+  color: var(--text-title-red);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: -0.35rem;
+  margin-bottom: 1rem;
+}
+
+.auth-error-msg {
+  color: #b91c1c;
+  font-size: 0.82rem;
+  text-align: center;
+  margin: 0 0 0.75rem;
+}
+
+.auth-notice-msg {
+  color: #15803d;
+  font-size: 0.82rem;
+  text-align: center;
+  margin: 0 0 0.75rem;
+}
+
+.auth-primary-btn {
+  width: 100%;
+  background: #c84b18;
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 0.7rem 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(200, 75, 24, 0.25);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.15rem 0;
+  color: #8c776b;
+  font-size: 0.8rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #cfc2b5;
+}
+
+.auth-social-btn {
+  width: 100%;
+  background: #fbf3f4;
+  color: #2d2420;
+  border: none;
+  border-radius: 999px;
+  padding: 0.62rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(74, 46, 32, 0.12);
+  margin-bottom: 0.7rem;
+}
+
+.auth-switch-row {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: #6e5a50;
+}
+
+.auth-inline-link {
+  background: none;
+  border: none;
+  color: var(--text-title-red);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
 }
