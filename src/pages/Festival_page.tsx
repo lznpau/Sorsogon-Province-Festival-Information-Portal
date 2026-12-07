@@ -3,12 +3,35 @@ import type { Festival } from '../types/festival.ts';
 
 interface Festival_pageProps {
   festivals: Festival[];
-  onSelectFestival: (festival: Festival) => void;
+  selectedFestival?: Festival | null;
+  onSelectFestival: (festival: Festival | null) => void;
   searchQuery?: string;
   onClearSearch?: () => void;
 }
 
+const FESTIVAL_IMAGE_MAP: Record<string, string> = {
+  'padaraw festival': '/images/padarawFest.jpg',
+  'butanding festival': '/images/butandingFest.jpg',
+  'hinguha festival': '/images/hinguhaFest.jpg',
+  'agingay festival': '/images/agingayFest.jpg',
+  'busaingan festival': '/images/busainganFest.jpg',
+  'ginubat festival': '/images/ginubatFest.jpg',
+  'gujuban festival': '/images/gujubanFest.jpg',
+  'hin-ay festival': '/images/hin-ayFest.jpg',
+  'kaligay festival': '/images/kaligayFest.jpg',
+  'kasanggayahan festival': '/images/kasanggayahanFest.jpg',
+  'magalleones festival': '/images/magalleonesFest.jpg',
+  'matunog festival': '/images/matunogFest.jpg',
+  'parau festival': '/images/parauFest.jpg',
+  'pili festival': '/images/piliFest.jpg',
+  'gugurang festival': '/images/gugurangFest.jpg',
+  'unod festival': '/images/unodFest.jpg',
+};
+
 function getFestivalImageSrc(festival: Festival): string {
+  const mapped = FESTIVAL_IMAGE_MAP[festival.title.trim().toLowerCase()];
+  if (mapped) return mapped;
+
   const slug = festival.title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
@@ -18,6 +41,8 @@ function getFestivalImageSrc(festival: Festival): string {
 
 export function Festival_page({
   festivals,
+  selectedFestival,
+  onSelectFestival,
   searchQuery = '',
   onClearSearch,
 }: Festival_pageProps) {
@@ -31,7 +56,8 @@ export function Festival_page({
         f.date.toLowerCase().includes(q) ||
         f.category.toLowerCase().includes(q) ||
         f.summary.toLowerCase().includes(q) ||
-        f.description.toLowerCase().includes(q)
+        f.description.toLowerCase().includes(q) ||
+        (f.history ?? '').toLowerCase().includes(q)
     );
   }, [festivals, searchQuery]);
 
@@ -46,16 +72,29 @@ export function Festival_page({
 
   const total = filteredFestivals.length;
   const safeIndex = total === 0 ? 0 : Math.min(rawIndex, total - 1);
-  const currentFestival = total > 0 ? filteredFestivals[safeIndex] : null;
+  const targetIndex = selectedFestival
+    ? filteredFestivals.findIndex((f) => f.id === selectedFestival.id)
+    : -1;
+  const activeIndex = targetIndex >= 0 ? targetIndex : safeIndex;
+  const currentFestival = total > 0 ? filteredFestivals[activeIndex] : null;
 
   function handlePrev() {
     if (total <= 1) return;
-    setRawIndex((prev) => (prev <= 0 ? total - 1 : prev - 1));
+    const nextIdx = activeIndex <= 0 ? total - 1 : activeIndex - 1;
+    onSelectFestival(null);
+    setRawIndex(nextIdx);
   }
 
   function handleNext() {
     if (total <= 1) return;
-    setRawIndex((prev) => (prev >= total - 1 ? 0 : prev + 1));
+    const nextIdx = activeIndex >= total - 1 ? 0 : activeIndex + 1;
+    onSelectFestival(null);
+    setRawIndex(nextIdx);
+  }
+
+  function handleJumpTo(idx: number) {
+    onSelectFestival(null);
+    setRawIndex(idx);
   }
 
   const historyText = currentFestival?.history?.trim() ?? '';
@@ -64,13 +103,10 @@ export function Festival_page({
     <div className="festivals-showcase-page">
       <header className="festivals-page-header">
         <h1 className="festivals-main-heading">Explore Festivals</h1>
-        <p className="festivals-sub-heading">
-          Use the arrows to explore more festivals
-        </p>
         {searchQuery.trim() !== '' && (
           <div className="festivals-filter-bar">
             <span>
-              Showing {total} {total === 1 ? 'result' : 'results'} for "{searchQuery.trim()}"
+              Showing {total} {total === 1 ? 'result' : 'results'} for &ldquo;{searchQuery.trim()}&rdquo;
             </span>
             {onClearSearch && (
               <button type="button" className="festivals-clear-link" onClick={onClearSearch}>
@@ -102,12 +138,10 @@ export function Festival_page({
             <div className="spotlight-left">
               <h2 className="spotlight-title">{currentFestival.title}</h2>
               <p className="spotlight-municipality">{currentFestival.municipality}</p>
-              <span className="spotlight-meta-pill">
-                {currentFestival.date} • {currentFestival.category}
-              </span>
 
               <div className="spotlight-photo-box">
                 <img
+                  key={currentFestival.id}
                   src={getFestivalImageSrc(currentFestival)}
                   alt={currentFestival.title}
                   className="spotlight-photo"
@@ -128,7 +162,7 @@ export function Festival_page({
               <div className="spotlight-history-block">
                 <h3 className="spotlight-history-heading">History</h3>
                 <p className="spotlight-history-text">
-                  {historyText || 'Add your history text for this festival in Firestore or your festival data.'}
+                  {historyText || 'No history added yet for this festival.'}
                 </p>
               </div>
             </div>
@@ -153,8 +187,8 @@ export function Festival_page({
             <button
               key={item.id}
               type="button"
-              className={`spotlight-pill ${idx === safeIndex ? 'active' : ''}`}
-              onClick={() => setRawIndex(idx)}
+              className={`spotlight-pill ${idx === activeIndex ? 'active' : ''}`}
+              onClick={() => handleJumpTo(idx)}
             >
               {item.title}
             </button>

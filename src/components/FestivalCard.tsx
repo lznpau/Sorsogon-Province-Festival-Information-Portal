@@ -8,14 +8,18 @@ interface FestivalCardProps {
 export function FestivalCard({ festival, onSelect }: FestivalCardProps) {
   return (
     <article className="festival-card">
-      <span className="badge">{festival.category}</span>
-      <h3>{festival.title}</h3>
-      <p className="meta">
+      <p className="festival-card-category">{festival.category}</p>
+      <h3 className="festival-card-title">{festival.title}</h3>
+      <p className="festival-card-meta">
         {festival.municipality} • {festival.date}
       </p>
-      <p>{festival.summary}</p>
+      <p className="festival-card-summary">{festival.summary}</p>
       {onSelect && (
-        <button type="button" onClick={() => onSelect(festival)}>
+        <button
+          type="button"
+          className="view-details-btn"
+          onClick={() => onSelect(festival)}
+        >
           View Details
         </button>
       )}

@@ -1,0 +1,135 @@
+export interface LguContact {
+  id: string;
+  name: string;
+  fullTitle: string;
+  subtitle: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+}
+
+// REPLACE the placeholder strings below with official LGU details,
+// and copy-paste any { ... } block to add more municipalities.
+export const LGU_CONTACTS: LguContact[] = [
+  {
+    id: 'donsol',
+    name: 'Donsol',
+    fullTitle: 'Municipality of Donsol',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Poblacion, Donsol, Sorsogon',
+    phone: '(056) 000-0001',
+    email: 'lgu.donsol@example.gov.ph',
+    website: 'https://facebook.com/LGUDonsolOfficial',
+  },
+  {
+    id: 'barcelona',
+    name: 'Barcelona',
+    fullTitle: 'Municipality of Barcelona',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Poblacion Norte, Barcelona, Sorsogon',
+    phone: '(056) 000-0002',
+    email: 'lgu.barcelona@example.gov.ph',
+    website: 'https://facebook.com/LGUBarcelonaOfficial',
+  },
+  {
+    id: 'bulan',
+    name: 'Bulan',
+    fullTitle: 'Municipality of Bulan',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Zone 4, Bulan, Sorsogon',
+    phone: '(056) 000-0003',
+    email: 'lgu.bulan@example.gov.ph',
+    website: 'https://facebook.com/LGUBulanOfficial',
+  },
+  {
+    id: 'gubat',
+    name: 'Gubat',
+    fullTitle: 'Municipality of Gubat',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Manook St., Gubat, Sorsogon',
+    phone: '(056) 000-0004',
+    email: 'lgu.gubat@example.gov.ph',
+    website: 'https://facebook.com/LGUGubatOfficial',
+  },
+  {
+    id: 'matnog',
+    name: 'Matnog',
+    fullTitle: 'Municipality of Matnog',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Camcaman, Matnog, Sorsogon',
+    phone: '(056) 000-0005',
+    email: 'lgu.matnog@example.gov.ph',
+    website: 'https://facebook.com/LGUMatnogOfficial',
+  },
+  {
+    id: 'juban',
+    name: 'Juban',
+    fullTitle: 'Municipality of Juban',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Poblacion, Juban, Sorsogon',
+    phone: '(056) 000-0006',
+    email: 'lgu.juban@example.gov.ph',
+    website: 'https://facebook.com/LGUJubanOfficial',
+  },
+  {
+    id: 'sorsogon-city',
+    name: 'Sorsogon City',
+    fullTitle: 'City Government of Sorsogon',
+    subtitle: 'Local Government Unit',
+    address: 'City Hall, Cabid-an, Sorsogon City, Sorsogon',
+    phone: '(056) 000-0007',
+    email: 'cgo.sorsogoncity@example.gov.ph',
+    website: 'https://facebook.com/SorsogonCityOfficial',
+  },
+  {
+    id: 'magallanes',
+    name: 'Magallanes',
+    fullTitle: 'Municipality of Magallanes',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Central, Magallanes, Sorsogon',
+    phone: '(056) 000-0008',
+    email: 'lgu.magallanes@example.gov.ph',
+    website: 'https://facebook.com/LGUMagallanesOfficial',
+  },
+  {
+    id: 'irosin',
+    name: 'Irosin',
+    fullTitle: 'Municipality of Irosin',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, San Julian, Irosin, Sorsogon',
+    phone: '(056) 000-0009',
+    email: 'lgu.irosin@example.gov.ph',
+    website: 'https://facebook.com/LGUIrosinOfficial',
+  },
+  {
+    id: 'castilla',
+    name: 'Castilla',
+    fullTitle: 'Municipality of Castilla',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Poblacion, Castilla, Sorsogon',
+    phone: '(056) 000-0010',
+    email: 'lgu.castilla@example.gov.ph',
+    website: 'https://facebook.com/LGUCastillaOfficial',
+  },
+  {
+    id: 'pilar',
+    name: 'Pilar',
+    fullTitle: 'Municipality of Pilar',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Binanuahan, Pilar, Sorsogon',
+    phone: '(056) 000-0011',
+    email: 'lgu.pilar@example.gov.ph',
+    website: 'https://facebook.com/LGUPilarOfficial',
+  },
+  {
+    id: 'casiguran',
+    name: 'Casiguran',
+    fullTitle: 'Municipality of Casiguran',
+    subtitle: 'Local Government Unit',
+    address: 'Municipal Hall, Central, Casiguran, Sorsogon',
+    phone: '(056) 000-0012',
+    email: 'lgu.casiguran@example.gov.ph',
+    website: 'https://facebook.com/LGUCasiguranOfficial',
+  },
+];

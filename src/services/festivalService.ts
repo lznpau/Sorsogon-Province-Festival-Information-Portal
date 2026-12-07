@@ -15,6 +15,7 @@ export async function getFestivals(): Promise<Festival[]> {
       category: String(data.category ?? ''),
       summary: String(data.summary ?? ''),
       description: String(data.description ?? ''),
+      history: typeof data.history === 'string' ? data.history : ''
     };
   });
 }

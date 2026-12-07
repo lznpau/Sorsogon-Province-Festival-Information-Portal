@@ -102,7 +102,7 @@ export function Home_page({ festivals, onSelectFestival, onLearnMore }: Home_pag
       )}
 
       {/* Featured Festival Showcase */}
-      {featuredFestival && (
+      {!appliedQuery && featuredFestival && (
         <section className="featured-showcase" aria-labelledby="featured-festival-heading">
           <div className="featured-main-media">
             <img

@@ -17,6 +17,9 @@ export function App() {
   const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
   const [isLoadingFestivals, setIsLoadingFestival] = useState(true);
   const [pageSearch, setPageSearch] = useState('');
+  const [feedbackExternalView, setFeedbackExternalView] = useState<
+    'feed' | 'notifications'
+  >('feed');
 
   useEffect(() => {
     let active = true;
@@ -41,13 +44,25 @@ export function App() {
     };
   }, []);
 
-  const showTopSearch = currentPage === 'municipalities' || currentPage === 'festivals';
+  function handleSelectFromHome() {
+    setSelectedFestival(null);
+    setCurrentPage('festivals');
+  }
+
+  function handleOpenNotifications() {
+    setFeedbackExternalView('notifications');
+    setCurrentPage('feedbacks');
+  }
+
+  const showTopSearch =
+    currentPage === 'municipalities' || currentPage === 'festivals';
 
   return (
     <div className="app-shell">
       <Navigations
         currentPage={currentPage}
         onNavigate={setCurrentPage}
+        onOpenNotifications={handleOpenNotifications}
         showSearch={showTopSearch}
         searchValue={pageSearch}
         onSearchChange={setPageSearch}
@@ -60,7 +75,7 @@ export function App() {
         {currentPage === 'home' && (
           <Home_page
             festivals={festival}
-            onSelectFestival={setSelectedFestival}
+            onSelectFestival={handleSelectFromHome}
             onLearnMore={() => setCurrentPage('festivals')}
           />
         )}
@@ -74,12 +89,19 @@ export function App() {
         {currentPage === 'festivals' && (
           <Festival_page
             festivals={festival}
+            selectedFestival={selectedFestival}
             onSelectFestival={setSelectedFestival}
             searchQuery={pageSearch}
             onClearSearch={() => setPageSearch('')}
           />
         )}
-        {currentPage === 'feedbacks' && <Feedbacks_page />}
+        {currentPage === 'feedbacks' && (
+          <Feedbacks_page
+            festivals={festival}
+            externalView={feedbackExternalView}
+            onClearExternalView={() => setFeedbackExternalView('feed')}
+          />
+        )}
         {currentPage === 'contact' && <Contact_page />}
       </main>
 
