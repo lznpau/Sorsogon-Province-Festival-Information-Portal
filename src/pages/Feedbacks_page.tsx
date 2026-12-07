@@ -742,14 +742,6 @@ export function Feedbacks_page({
             </button>
             <button
               type="button"
-              className="notif-bell-btn"
-              onClick={() => openView('notifications')}
-              aria-label="Notifications"
-            >
-              🔔
-            </button>
-            <button
-              type="button"
               className="feedback-logout-btn"
               onClick={handleLogout}
             >
@@ -759,6 +751,8 @@ export function Feedbacks_page({
         </div>
 
         <AdminOrganizerDashboard
+          currentUserEmail={user.email ?? ''}
+          currentUserUid={user.uid}
           festivals={festivals}
           feedbacks={feedbacks}
           onPushNotification={(notif) =>
@@ -783,7 +777,7 @@ export function Feedbacks_page({
           >
             Admin / Organizer Dashboard
           </button>
-          
+
           <button
             type="button"
             className="feedback-logout-btn"

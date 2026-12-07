@@ -59,3 +59,15 @@ export interface MunicipalityInfo {
   districtOrNote?: string;
   highlightFestival?: string;
 }
+
+export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
+
+export interface OrganizerApplication {
+  id: string;
+  applicantUid: string;
+  applicantEmail: string;
+  organizationName: string;
+  municipalityOrScope: string;
+  credentialNote: string;
+  status: ApplicationStatus;
+}

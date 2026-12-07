@@ -15,29 +15,52 @@ import type {
   FeedbackItem,
   Festival,
   NotificationItem,
+  OrganizerApplication,
   PortalRole,
   ProposedAction,
   ProposedCatalogChange,
   ProposedEntityType,
 } from '../types/festival.ts';
 
+// Replace with your exact admin email address
+const ADMIN_EMAILS = ['paulenelozano5@gmail.com'];
+
 interface AdminOrganizerDashboardProps {
+  currentUserEmail: string;
+  currentUserUid: string;
   festivals: Festival[];
   feedbacks: FeedbackItem[];
   onPushNotification?: (notif: NotificationItem) => void;
 }
 
-type DashboardTab = 'analytics' | 'catalog' | 'feedbacks';
+type DashboardTab = 'analytics' | 'catalog' | 'feedbacks' | 'organizers';
 
 export function AdminOrganizerDashboard({
+  currentUserEmail,
+  currentUserUid,
   festivals,
   feedbacks,
   onPushNotification,
 }: AdminOrganizerDashboardProps) {
-  const [role, setRole] = useState<PortalRole>('organizer');
-  const [activeTab, setActiveTab] = useState<DashboardTab>('analytics');
+  const normalizedEmail = currentUserEmail.trim().toLowerCase();
+  const isAdmin = ADMIN_EMAILS.some(
+    (addr) => addr.trim().toLowerCase() === normalizedEmail
+  );
+
+  const [applications, setApplications] = useState<OrganizerApplication[]>([]);
   const [proposals, setProposals] = useState<ProposedCatalogChange[]>([]);
   const [notice, setNotice] = useState('');
+
+  // Organizer application form state
+  const [organizationName, setOrganizationName] = useState('');
+  const [municipalityOrScope, setMunicipalityOrScope] = useState('');
+  const [credentialNote, setCredentialNote] = useState('');
+  const [submittingApp, setSubmittingApp] = useState(false);
+
+  // Active role & tab state
+  const [requestedRole, setRequestedRole] = useState<PortalRole>('admin');
+  const role: PortalRole = isAdmin ? requestedRole : 'organizer';
+  const [activeTab, setActiveTab] = useState<DashboardTab>('analytics');
 
   // Organizer CRUD Form State
   const [entityType, setEntityType] = useState<ProposedEntityType>('festival');
@@ -54,11 +77,31 @@ export function AdminOrganizerDashboard({
   const [submittingProposal, setSubmittingProposal] = useState(false);
 
   useEffect(() => {
-    const q = query(
+    const qApps = query(
+      collection(db, 'organizer_applications'),
+      orderBy('createdAt', 'desc')
+    );
+    const unsubApps = onSnapshot(qApps, (snapshot) => {
+      const rows: OrganizerApplication[] = snapshot.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          applicantUid: data.applicantUid ?? '',
+          applicantEmail: data.applicantEmail ?? '',
+          organizationName: data.organizationName ?? '',
+          municipalityOrScope: data.municipalityOrScope ?? '',
+          credentialNote: data.credentialNote ?? '',
+          status: (data.status as OrganizerApplication['status']) ?? 'pending',
+        };
+      });
+      setApplications(rows);
+    });
+
+    const qProps = query(
       collection(db, 'catalog_proposals'),
       orderBy('createdAt', 'desc')
     );
-    const unsubscribe = onSnapshot(q, (snapshot) => {
+    const unsubProps = onSnapshot(qProps, (snapshot) => {
       const items: ProposedCatalogChange[] = snapshot.docs.map((d) => {
         const data = d.data();
         return {
@@ -67,26 +110,44 @@ export function AdminOrganizerDashboard({
           action: (data.action as ProposedAction) ?? 'create',
           targetId: data.targetId ?? '',
           payload: (data.payload as Record<string, unknown>) ?? {},
-          submittedByEmail: data.submittedByEmail ?? 'organizer@portal.local',
+          submittedByEmail: data.submittedByEmail ?? '',
           submittedByUid: data.submittedByUid ?? '',
           status: (data.status as ProposedCatalogChange['status']) ?? 'pending',
         };
       });
       setProposals(items);
     });
-    return () => unsubscribe();
+
+    return () => {
+      unsubApps();
+      unsubProps();
+    };
   }, []);
 
-  // Analytics & Engagement Metrics
+  const myApplication = useMemo(
+    () =>
+      applications.find(
+        (app) =>
+          app.applicantUid === currentUserUid ||
+          app.applicantEmail.toLowerCase() === normalizedEmail
+      ) ?? null,
+    [applications, currentUserUid, normalizedEmail]
+  );
+
+  const isApprovedOrganizer =
+    isAdmin || myApplication?.status === 'approved';
+
+  const canAccessDashboard = isAdmin || isApprovedOrganizer;
+
   const analytics = useMemo(() => {
     const totalFestivals = festivals.length;
     const approvedFeedbacks = feedbacks.filter(
       (f) => (f.status ?? 'approved') === 'approved'
     );
     const pendingFeedbacks = feedbacks.filter((f) => f.status === 'pending');
-    const rejectedFeedbacks = feedbacks.filter((f) => f.status === 'rejected');
     const totalLikes = feedbacks.reduce((sum, f) => sum + (f.likes ?? 0), 0);
     const pendingProposals = proposals.filter((p) => p.status === 'pending');
+    const pendingApps = applications.filter((a) => a.status === 'pending');
 
     const topEngaged = [...approvedFeedbacks]
       .sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0))
@@ -96,12 +157,69 @@ export function AdminOrganizerDashboard({
       totalFestivals,
       approvedCount: approvedFeedbacks.length,
       pendingFeedbackCount: pendingFeedbacks.length,
-      rejectedFeedbackCount: rejectedFeedbacks.length,
       totalLikes,
       pendingProposalCount: pendingProposals.length,
+      pendingAppCount: pendingApps.length,
       topEngaged,
     };
-  }, [festivals, feedbacks, proposals]);
+  }, [festivals, feedbacks, proposals, applications]);
+
+  async function handleSubmitOrganizerApplication(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!currentUserUid || !organizationName.trim() || !credentialNote.trim()) {
+      return;
+    }
+    setSubmittingApp(true);
+    setNotice('');
+
+    try {
+      await addDoc(collection(db, 'organizer_applications'), {
+        applicantUid: currentUserUid,
+        applicantEmail: currentUserEmail,
+        organizationName: organizationName.trim(),
+        municipalityOrScope: municipalityOrScope.trim() || 'Sorsogon Province',
+        credentialNote: credentialNote.trim(),
+        status: 'pending',
+        createdAt: serverTimestamp(),
+      });
+
+      setOrganizationName('');
+      setMunicipalityOrScope('');
+      setCredentialNote('');
+      setNotice(
+        'Organizer credentials submitted. Waiting for Admin approval before Analytics and Catalog tools unlock.'
+      );
+    } catch (err: unknown) {
+      setNotice(
+        err instanceof Error
+          ? err.message
+          : 'Could not submit organizer application.'
+      );
+    } finally {
+      setSubmittingApp(false);
+    }
+  }
+
+  async function handleReviewApplication(
+    app: OrganizerApplication,
+    nextStatus: 'approved' | 'rejected'
+  ) {
+    setNotice('');
+    try {
+      await updateDoc(doc(db, 'organizer_applications', app.id), {
+        status: nextStatus,
+      });
+      setNotice(
+        `${nextStatus === 'approved' ? 'Approved' : 'Rejected'} organizer request for ${app.applicantEmail}.`
+      );
+    } catch (err: unknown) {
+      setNotice(
+        err instanceof Error
+          ? err.message
+          : 'Failed to update organizer application.'
+      );
+    }
+  }
 
   function handlePrefillFestival(festId: string) {
     setTargetFestivalId(festId);
@@ -118,6 +236,7 @@ export function AdminOrganizerDashboard({
 
   async function handleOrganizerSubmitProposal(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!isApprovedOrganizer) return;
     setSubmittingProposal(true);
     setNotice('');
 
@@ -146,8 +265,8 @@ export function AdminOrganizerDashboard({
         action,
         targetId: action === 'create' ? '' : targetFestivalId,
         payload,
-        submittedByEmail: 'organizer@sorsogon-portal',
-        submittedByUid: 'organizer',
+        submittedByEmail: currentUserEmail,
+        submittedByUid: currentUserUid,
         status: 'pending',
         createdAt: serverTimestamp(),
       });
@@ -172,6 +291,7 @@ export function AdminOrganizerDashboard({
   }
 
   async function handleApproveProposal(proposal: ProposedCatalogChange) {
+    if (!isAdmin) return;
     setNotice('');
     try {
       if (proposal.entityType === 'festival') {
@@ -187,19 +307,16 @@ export function AdminOrganizerDashboard({
         } else if (proposal.action === 'delete' && proposal.targetId) {
           await deleteDoc(doc(db, 'festivals', proposal.targetId));
         }
+      } else if (proposal.action === 'update' && proposal.targetId) {
+        await updateDoc(doc(db, 'festivals', proposal.targetId), {
+          municipality: proposal.payload.municipality,
+          description: proposal.payload.description,
+        });
       } else {
-        // Municipality update/entry stored under festivals/municipalities collection
-        if (proposal.action === 'update' && proposal.targetId) {
-          await updateDoc(doc(db, 'festivals', proposal.targetId), {
-            municipality: proposal.payload.municipality,
-            description: proposal.payload.description,
-          });
-        } else {
-          await addDoc(collection(db, 'festivals'), {
-            ...proposal.payload,
-            createdAt: serverTimestamp(),
-          });
-        }
+        await addDoc(collection(db, 'festivals'), {
+          ...proposal.payload,
+          createdAt: serverTimestamp(),
+        });
       }
 
       await updateDoc(doc(db, 'catalog_proposals', proposal.id), {
@@ -214,6 +331,7 @@ export function AdminOrganizerDashboard({
   }
 
   async function handleRejectProposal(proposal: ProposedCatalogChange) {
+    if (!isAdmin) return;
     setNotice('');
     try {
       await updateDoc(doc(db, 'catalog_proposals', proposal.id), {
@@ -231,14 +349,17 @@ export function AdminOrganizerDashboard({
     item: FeedbackItem,
     nextStatus: 'approved' | 'rejected'
   ) {
+    if (!isAdmin) return;
     setNotice('');
     try {
       await updateDoc(doc(db, 'feedbacks', item.id), {
         status: nextStatus,
       });
 
+      const notificationId = `notif-mod-${item.id}-${crypto.randomUUID()}`;
+
       onPushNotification?.({
-        id: `notif-mod-${item.id}-${Date.now()}`,
+        id: notificationId,
         type: nextStatus,
         title:
           nextStatus === 'approved'
@@ -267,37 +388,132 @@ export function AdminOrganizerDashboard({
 
   const pendingProposals = proposals.filter((p) => p.status === 'pending');
   const pendingFeedbacks = feedbacks.filter((f) => f.status === 'pending');
+  const pendingApps = applications.filter((a) => a.status === 'pending');
+
+  if (!canAccessDashboard) {
+    return (
+      <section className="portal-dashboard" aria-label="Organizer Credential Request">
+        <div className="dashboard-top-bar">
+          <div>
+            <h2 className="dashboard-heading">Organizer Access &amp; Credentials</h2>
+            <p className="dashboard-sub">
+              Submit your organizer credentials below. Access to Analytics and Festival/Municipality proposals opens once approved by the Admin.
+            </p>
+          </div>
+        </div>
+
+        {notice && (
+          <div className="dashboard-notice" role="status">
+            {notice}
+          </div>
+        )}
+
+        {myApplication ? (
+          <div className="queue-card">
+            <div className="queue-card-head">
+              <strong>
+                {myApplication.organizationName} ({myApplication.municipalityOrScope})
+              </strong>
+              <span className={`badge-${myApplication.status}`}>
+                {myApplication.status.toUpperCase()}
+              </span>
+            </div>
+            <p className="queue-desc">{myApplication.credentialNote}</p>
+            <p className="queue-meta">
+              {myApplication.status === 'pending'
+                ? 'Your application is awaiting Admin review.'
+                : 'Your application was not approved. Contact the administrator if you need to reapply.'}
+            </p>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmitOrganizerApplication}
+            className="organizer-crud-form"
+          >
+            <h3>Apply to Become an Approved Organizer</h3>
+
+            <div className="form-2col">
+              <label>
+                Organization / LGU / Committee Name
+                <input
+                  type="text"
+                  required
+                  value={organizationName}
+                  onChange={(e) => setOrganizationName(e.target.value)}
+                  placeholder="e.g., Bulan Tourism Office"
+                />
+              </label>
+
+              <label>
+                Municipality / Coverage Area
+                <input
+                  type="text"
+                  required
+                  value={municipalityOrScope}
+                  onChange={(e) => setMunicipalityOrScope(e.target.value)}
+                  placeholder="e.g., Bulan, Sorsogon"
+                />
+              </label>
+            </div>
+
+            <label>
+              Credentials / Role Proof / Link
+              <textarea
+                rows={3}
+                required
+                value={credentialNote}
+                onChange={(e) => setCredentialNote(e.target.value)}
+                placeholder="State your designation, LGU/event committee affiliation, or verification link..."
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="dash-primary-btn"
+              disabled={submittingApp}
+            >
+              {submittingApp ? 'Submitting...' : 'Submit Credentials for Approval'}
+            </button>
+          </form>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="portal-dashboard" aria-label="Admin and Organizer Dashboard">
       <div className="dashboard-top-bar">
         <div>
           <h2 className="dashboard-heading">
-            {role === 'admin' ? 'Admin Dashboard' : 'Organizer Dashboard'}
+            {isAdmin && role === 'admin'
+              ? 'Admin Dashboard'
+              : 'Organizer Dashboard'}
           </h2>
           <p className="dashboard-sub">
-            {role === 'admin'
-              ? 'Monitor analytics, verify organizer catalog updates, and approve or reject user feedbacks.'
-              : 'Monitor analytics and submit festival or municipality changes for admin verification.'}
+            {isAdmin
+              ? 'Admin verified. Review organizer applications, verify catalog changes, and moderate user feedbacks.'
+              : 'Approved Organizer. View analytics and submit festival or municipality changes for admin verification.'}
           </p>
         </div>
 
-        <div className="dashboard-role-switch" role="group" aria-label="Role View">
-          <button
-            type="button"
-            className={`role-pill ${role === 'organizer' ? 'active' : ''}`}
-            onClick={() => setRole('organizer')}
-          >
-            Organizer
-          </button>
-          <button
-            type="button"
-            className={`role-pill ${role === 'admin' ? 'active' : ''}`}
-            onClick={() => setRole('admin')}
-          >
-            Admin
-          </button>
-        </div>
+        {isAdmin && (
+          <div className="dashboard-role-switch" role="group" aria-label="Role View">
+            <button
+              type="button"
+              className={`role-pill ${role === 'admin' ? 'active' : ''}`}
+              onClick={() => setRequestedRole('admin')}
+            >
+              Admin
+            </button>
+            <button
+              type="button"
+              className={`role-pill ${role === 'organizer' ? 'active' : ''}`}
+              onClick={() => setRequestedRole('organizer')}
+            >
+              Organizer Preview
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="dashboard-tabs">
@@ -308,6 +524,7 @@ export function AdminOrganizerDashboard({
         >
           Analytics &amp; Engagement
         </button>
+
         <button
           type="button"
           className={`dash-tab ${activeTab === 'catalog' ? 'active' : ''}`}
@@ -315,14 +532,24 @@ export function AdminOrganizerDashboard({
         >
           Festivals &amp; Municipalities ({pendingProposals.length} Pending)
         </button>
-        {role === 'admin' && (
-          <button
-            type="button"
-            className={`dash-tab ${activeTab === 'feedbacks' ? 'active' : ''}`}
-            onClick={() => setActiveTab('feedbacks')}
-          >
-            Feedback Approvals ({pendingFeedbacks.length})
-          </button>
+
+        {isAdmin && role === 'admin' && (
+          <>
+            <button
+              type="button"
+              className={`dash-tab ${activeTab === 'organizers' ? 'active' : ''}`}
+              onClick={() => setActiveTab('organizers')}
+            >
+              Organizer Approvals ({pendingApps.length})
+            </button>
+            <button
+              type="button"
+              className={`dash-tab ${activeTab === 'feedbacks' ? 'active' : ''}`}
+              onClick={() => setActiveTab('feedbacks')}
+            >
+              Feedback Approvals ({pendingFeedbacks.length})
+            </button>
+          </>
         )}
       </div>
 
@@ -350,7 +577,9 @@ export function AdminOrganizerDashboard({
             <div className="kpi-card">
               <span className="kpi-label">Pending Verification</span>
               <strong className="kpi-value">
-                {analytics.pendingProposalCount + analytics.pendingFeedbackCount}
+                {analytics.pendingProposalCount +
+                  analytics.pendingFeedbackCount +
+                  analytics.pendingAppCount}
               </strong>
             </div>
           </div>
@@ -377,7 +606,7 @@ export function AdminOrganizerDashboard({
 
       {activeTab === 'catalog' && (
         <div className="catalog-mod-grid">
-          {role === 'organizer' && (
+          {(!isAdmin || role === 'organizer') && (
             <form
               onSubmit={handleOrganizerSubmitProposal}
               className="organizer-crud-form"
@@ -515,7 +744,7 @@ export function AdminOrganizerDashboard({
 
           <div className="proposals-queue-box">
             <h3>
-              {role === 'admin'
+              {isAdmin && role === 'admin'
                 ? 'Admin Verification Queue (Festivals & Municipalities)'
                 : 'Your Submitted Changes'}
             </h3>
@@ -529,7 +758,12 @@ export function AdminOrganizerDashboard({
                     <div className="queue-card-head">
                       <strong>
                         {p.action.toUpperCase()} {p.entityType.toUpperCase()}:{' '}
-                        {String(p.payload.title || p.payload.municipality || p.targetId || '')}
+                        {String(
+                          p.payload.title ||
+                            p.payload.municipality ||
+                            p.targetId ||
+                            ''
+                        )}
                       </strong>
                       <span className={`badge-${p.status}`}>
                         {p.status.toUpperCase()}
@@ -545,7 +779,7 @@ export function AdminOrganizerDashboard({
                       <p className="queue-desc">{String(p.payload.description)}</p>
                     )}
 
-                    {role === 'admin' && p.status === 'pending' && (
+                    {isAdmin && role === 'admin' && p.status === 'pending' && (
                       <div className="queue-actions">
                         <button
                           type="button"
@@ -571,11 +805,58 @@ export function AdminOrganizerDashboard({
         </div>
       )}
 
-      {activeTab === 'feedbacks' && role === 'admin' && (
+      {activeTab === 'organizers' && isAdmin && role === 'admin' && (
+        <div className="feedback-approval-box">
+          <h3>Organizer Credential Requests</h3>
+          {applications.length === 0 ? (
+            <p className="muted-copy">No organizer applications submitted yet.</p>
+          ) : (
+            <div className="queue-list">
+              {applications.map((app) => (
+                <article key={app.id} className="queue-card">
+                  <div className="queue-card-head">
+                    <strong>
+                      {app.organizationName} ({app.applicantEmail})
+                    </strong>
+                    <span className={`badge-${app.status}`}>
+                      {app.status.toUpperCase()}
+                    </span>
+                  </div>
+                  <p className="queue-meta">Scope: {app.municipalityOrScope}</p>
+                  <p className="queue-desc">{app.credentialNote}</p>
+
+                  {app.status === 'pending' && (
+                    <div className="queue-actions">
+                      <button
+                        type="button"
+                        className="approve-btn"
+                        onClick={() => handleReviewApplication(app, 'approved')}
+                      >
+                        Approve Organizer
+                      </button>
+                      <button
+                        type="button"
+                        className="reject-btn"
+                        onClick={() => handleReviewApplication(app, 'rejected')}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'feedbacks' && isAdmin && role === 'admin' && (
         <div className="feedback-approval-box">
           <h3>Pending User Feedback Submissions</h3>
           {pendingFeedbacks.length === 0 ? (
-            <p className="muted-copy">No pending user feedback submissions right now.</p>
+            <p className="muted-copy">
+              No pending user feedback submissions right now.
+            </p>
           ) : (
             <div className="queue-list">
               {pendingFeedbacks.map((item) => (

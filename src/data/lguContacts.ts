@@ -9,8 +9,6 @@ export interface LguContact {
   website: string;
 }
 
-// REPLACE the placeholder strings below with official LGU details,
-// and copy-paste any { ... } block to add more municipalities.
 export const LGU_CONTACTS: LguContact[] = [
   {
     id: 'donsol',
